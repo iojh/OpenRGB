@@ -109,13 +109,12 @@ void IkbcController::SetMode(int mode_value, unsigned char brightness, unsigned 
         SendPacket(IKBC_CMD_SET_LIGHT_MODE, payload, sizeof(payload));
     }
 
-    std::this_thread::sleep_for(5ms);
+    std::this_thread::sleep_for(50ms);
 }
 
-void IkbcController::SetDirectLEDs(const std::vector<RGBColor>& colors)
+void IkbcController::BuildRGBBuffer(const std::vector<RGBColor>& colors, unsigned char* rgb_buffer)
 {
-    unsigned char rgb_buffer[IKBC_RGB_BUFFER_SIZE];
-    std::memset(rgb_buffer, 0, sizeof(rgb_buffer));
+    std::memset(rgb_buffer, 0, IKBC_RGB_BUFFER_SIZE);
 
     unsigned int count = (colors.size() < led_sequence_positions.size()) ? static_cast<unsigned int>(colors.size()) : static_cast<unsigned int>(led_sequence_positions.size());
 
@@ -129,6 +128,12 @@ void IkbcController::SetDirectLEDs(const std::vector<RGBColor>& colors)
             rgb_buffer[led_idx * 3 + 2] = RGBGetBValue(colors[i]);
         }
     }
+}
+
+void IkbcController::SetDirectLEDs(const std::vector<RGBColor>& colors)
+{
+    unsigned char rgb_buffer[IKBC_RGB_BUFFER_SIZE];
+    BuildRGBBuffer(colors, rgb_buffer);
 
     for(unsigned int pkg = 0; pkg < IKBC_RGB_PACKET_COUNT; pkg++)
     {
@@ -137,4 +142,25 @@ void IkbcController::SetDirectLEDs(const std::vector<RGBColor>& colors)
                    IKBC_RGB_PAYLOAD_SIZE);
         std::this_thread::sleep_for(1ms);
     }
+}
+
+void IkbcController::SetCustomLEDs(const std::vector<RGBColor>& colors)
+{
+    unsigned char rgb_buffer[IKBC_RGB_BUFFER_SIZE];
+    BuildRGBBuffer(colors, rgb_buffer);
+
+    unsigned char zero_payload[5] = { 0 };
+    SendPacket(IKBC_CMD_PREPARE_CUSTOM_LIGHT, zero_payload, sizeof(zero_payload));
+    std::this_thread::sleep_for(10ms);
+
+    for(unsigned int pkg = 0; pkg < IKBC_RGB_PACKET_COUNT; pkg++)
+    {
+        SendPacket(static_cast<unsigned char>(IKBC_CMD_CUSTOM_LIGHT_BASE + pkg),
+                   &rgb_buffer[pkg * IKBC_RGB_PAYLOAD_SIZE],
+                   IKBC_RGB_PAYLOAD_SIZE);
+        std::this_thread::sleep_for(1ms);
+    }
+
+    SendPacket(IKBC_CMD_SAVE_CUSTOM_LIGHT, nullptr, 0);
+    std::this_thread::sleep_for(10ms);
 }

@@ -162,6 +162,7 @@ RGBController_Ikbc::RGBController_Ikbc(IkbcController* controller_ptr)
     ikbc_effect ikbc_effects[] =
     {
         { "Direct",             IKBC_MODE_DIRECT,       MODE_FLAG_HAS_PER_LED_COLOR },
+        { "Custom",             IKBC_MODE_CUSTOM,       MODE_FLAG_HAS_PER_LED_COLOR },
         { "Off",                IKBC_MODE_OFF,          0 },
         { "Static",             IKBC_MODE_STATIC,       MODE_FLAG_HAS_BRIGHTNESS | MODE_FLAG_HAS_RANDOM_COLOR | MODE_FLAG_HAS_MODE_SPECIFIC_COLOR },
         { "Breathing",          IKBC_MODE_BREATHING,    MODE_FLAG_HAS_BRIGHTNESS | MODE_FLAG_HAS_SPEED | MODE_FLAG_HAS_RANDOM_COLOR | MODE_FLAG_HAS_MODE_SPECIFIC_COLOR },
@@ -323,6 +324,10 @@ void RGBController_Ikbc::DeviceUpdateLEDs()
     {
         controller->SetDirectLEDs(colors);
     }
+    else if(modes[active_mode].value == IKBC_MODE_CUSTOM)
+    {
+        controller->SetCustomLEDs(colors);
+    }
 }
 
 void RGBController_Ikbc::DeviceUpdateZoneLEDs(int /*zone*/)
@@ -338,6 +343,12 @@ void RGBController_Ikbc::DeviceUpdateSingleLED(int /*led*/)
 void RGBController_Ikbc::DeviceUpdateMode()
 {
     const mode& m = modes[active_mode];
+
+    if(m.value == IKBC_MODE_CUSTOM)
+    {
+        controller->SetCustomLEDs(colors);
+        return;
+    }
 
     unsigned char brightness  = (m.flags & MODE_FLAG_HAS_BRIGHTNESS) ? static_cast<unsigned char>(m.brightness) : IKBC_BRIGHTNESS_MAX;
     unsigned char speed       = (m.flags & MODE_FLAG_HAS_SPEED) ? static_cast<unsigned char>(m.speed) : 3;

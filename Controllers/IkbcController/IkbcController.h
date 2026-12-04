@@ -83,6 +83,7 @@ public:
     void                SetLedSequencePositions(const std::vector<unsigned int>& positions);
     void                SetMode(int mode_value, unsigned char brightness, unsigned char speed, unsigned char direction, unsigned char color_index);
     void                SetDirectLEDs(const std::vector<RGBColor>& colors);
+    void                SetCustomLEDs(const std::vector<RGBColor>& colors);
 
 private:
     hid_device*                 dev;
@@ -93,4 +94,5 @@ private:
     std::vector<unsigned int>   led_sequence_positions;
 
     void                SendPacket(unsigned char cmd, const unsigned char* payload, unsigned int payload_len);
+    void                BuildRGBBuffer(const std::vector<RGBColor>& colors, unsigned char* rgb_buffer);
 };
