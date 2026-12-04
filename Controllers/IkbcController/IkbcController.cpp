@@ -96,8 +96,9 @@ void IkbcController::SetMode(int mode_value, unsigned char brightness, unsigned 
     }
     else if(mode_value == IKBC_MODE_DIRECT)
     {
-        payload[0] = 0xAA;
-        SendPacket(IKBC_CMD_SET_LIGHT_MODE, payload, sizeof(payload));
+        SendPacket(IKBC_CMD_PREPARE_CUSTOM_LIGHT, payload, sizeof(payload));
+        std::this_thread::sleep_for(10ms);
+        return;
     }
     else
     {
@@ -137,7 +138,7 @@ void IkbcController::SetDirectLEDs(const std::vector<RGBColor>& colors)
 
     for(unsigned int pkg = 0; pkg < IKBC_RGB_PACKET_COUNT; pkg++)
     {
-        SendPacket(static_cast<unsigned char>(IKBC_CMD_AURORA_LIGHT_BASE + pkg),
+        SendPacket(static_cast<unsigned char>(IKBC_CMD_CUSTOM_LIGHT_BASE + pkg),
                    &rgb_buffer[pkg * IKBC_RGB_PAYLOAD_SIZE],
                    IKBC_RGB_PAYLOAD_SIZE);
         std::this_thread::sleep_for(1ms);
